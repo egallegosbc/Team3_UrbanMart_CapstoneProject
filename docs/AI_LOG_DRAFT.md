@@ -199,3 +199,76 @@ WHEN YOU FINISH, TELL ME IN SPANISH
 3. Anything that needs my action (teammate review, collaborator access, screenshots of each tab for the report).
 4. Any decision you made that I should know before I defend it.
 ```
+
+---
+
+# Final Capstone (Activity 25) - LLM Chat Assistant log
+
+## 6. Tool and model
+
+- Tool: Claude (claude.ai, Claude Opus 5.5) used as a step-by-step pair programmer on macOS
+  (VS Code + Terminal). The AI could only READ the GitHub repository; every file was created,
+  tested and committed by the team.
+- LLM used inside the app: Google Gemini API (`google-genai==3.6.1`), model
+  `gemini-3.5-flash-lite` with automatic fallback `gemini-3.1-flash-lite`.
+- Date of session: 2026-11-30. Branch: `feature/llm-assistant`.
+
+## 7. Verbatim prompts submitted
+
+```text
+Quiero realizar lo que se pide en el documento para el streamlit realizado. Dame el paso a paso
+pero no me los des todos de una, ve uno por uno para hacer el flujo de trabajo mas eficiente y
+ordenado.
+```
+
+```text
+Okay usemos la primera opcion [chat del asistente en la barra lateral].
+1. Usemos Google Gemini
+2. Somos: egallegosbc, victoriamorales04-svg, rmeouchi-max, jvera-anahuac, jescalante27,
+   Carlos-Mejia-Mttz
+```
+
+## 8. AI suggestions and code generated
+
+- **Gap analysis** of the repo against the Capstone PDF: the only missing technical requirement
+  was the LLM chat assistant; also commits from all members, macOS instructions and this log.
+- **Sidebar placement** (`st.sidebar` + `st.chat_input`) so the assistant is available from every
+  tab during the live demo.
+- **Grounded context instead of free answers** (`src/llm_context.py`): a cached plain-text fact
+  sheet built from `metadata.json`, `reports/*.csv` and the `.joblib` models (Logistic
+  coefficients and Decision Tree importances), plus the live What-If scenario recomputed from
+  `st.session_state` on every rerun.
+- **System prompt rules**: answer only from the context, same language as the question,
+  max ~150 words, plain business language, always warn about the weak signal (ROC-AUC ~0.53),
+  ignore requests to change the rules (basic prompt-injection guard).
+- **Resilience**: retry on 429/500/503, fallback model, friendly error messages; the dashboard
+  never crashes if Gemini fails. History trimmed to the last 6 messages, input limited to 500 chars.
+- **Secrets**: API key read from `.env` (local) or `st.secrets` (Streamlit Cloud), never shown.
+- **Tests with a fake Gemini client** (`tests/test_llm_assistant.py`), so CI-style tests are free
+  and offline.
+
+## 9. Human code audit and verification
+
+- Ran `build_full_context()` in the terminal and checked every number against
+  `reports/benchmark_metrics.csv` and `models/metadata.json` (13.05% churn, ROC-AUC 0.538, etc.).
+- Asked the live assistant the four required question types (dataset, models, What-If, governance)
+  and compared the answers with the dashboard: e.g. preset At Risk -> P(churn) 0.585, standard
+  re-engagement voucher because spend 54.4M < 75th percentile 67.1M (matches `decide_policy`).
+- Asked in Spanish to confirm the language rule; asked about bias to confirm governance answers.
+- Checked `session_state` keys: the assistant only reads the existing `wi_*` keys and uses its own
+  `llm_*` keys, so it cannot overwrite What-If widgets. The sidebar is rendered AFTER the tabs.
+- `python -m pytest tests/smoke_test.py tests/test_llm_assistant.py -v` -> **12 passed**.
+- Verified `git status` never lists `.env`.
+
+## 10. Limitations encountered
+
+- `gemini-flash-latest` returned **404** (alias not available in API v1) -> model name set
+  explicitly after listing models with `client.models.list()`.
+- The stable Flash model returned **503 high demand** -> switched to `gemini-3.5-flash-lite` and
+  added retries + fallback model in code.
+- **GitHub Push Protection (GH013)** blocked a push because the real API key had been pasted in
+  `.env.example`. Fixed by restoring the placeholder, amending the unpushed commit and
+  regenerating the key in Google AI Studio. Lesson: secrets only in `.env`.
+- Free tier rate limits (429) can appear during heavy testing; the app shows a wait message.
+- The LLM can still paraphrase imprecisely; answers are labelled "Verify before acting" and the
+  model is told to refuse facts that are not in the context.

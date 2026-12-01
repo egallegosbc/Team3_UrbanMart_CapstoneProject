@@ -17,6 +17,7 @@ ROOT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT_DIR))
 
 from src import app_helpers as helpers  # noqa: E402
+from src.llm_assistant import render_chat_sidebar  # noqa: E402
 from src.tab_benchmark import render_benchmark_tab  # noqa: E402
 from src.tab_eda import render_eda_tab  # noqa: E402
 from src.tab_preprocessing import render_preprocessing_tab  # noqa: E402
@@ -83,6 +84,9 @@ def main():
         render_benchmark_tab()
     with tab4:
         render_whatif_tab()
-
+   
+  # LLM assistant in the sidebar. Called AFTER the tabs so the What-If values in
+    # st.session_state are already set when the assistant builds its context.
+    render_chat_sidebar()
 
 main()

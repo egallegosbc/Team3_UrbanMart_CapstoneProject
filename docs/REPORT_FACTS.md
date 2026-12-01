@@ -209,3 +209,28 @@ feat: add training script with serialized joblib models and test-set reports
 feat: add customer feature builder and temporal churn_risk_flag target
 chore: add Streamlit dark theme config and clean UTF-8 requirements
 ```
+
+## 14. Final Capstone: LLM Chat Assistant (branch feature/llm-assistant)
+
+- Location: left sidebar (`src/llm_assistant.py`), rendered after the 4 tabs in `app.py`.
+- Provider: Google Gemini API, `google-genai==3.6.1`, model `gemini-3.5-flash-lite`,
+  fallback `gemini-3.1-flash-lite`, temperature 0.2, max 600 output tokens.
+- Context sent on every question (`src/llm_context.py`, about 4,700 characters): dataset and EDA,
+  preprocessing, test/train benchmark, feature importance, K-Means segments, voucher policy,
+  Responsible AI notes and the live What-If scenario.
+- Top Logistic Regression coefficients: PreferredCategory_Sport -0.445, Fashion +0.327,
+  AgeGroup 36-50 -0.265, Beauty +0.234, AgeGroup 18-25 +0.201.
+  Top Decision Tree importances: Recency 0.265, PreferredCategory_Sport 0.174, Frequency_log 0.147,
+  Monetary_log 0.144.
+- Suggested questions: Dataset, Models, What-If, Governance (one per required capability).
+- Configuration: `.env` -> `GEMINI_API_KEY`, `GEMINI_MODEL`, optional `GEMINI_FALLBACK_MODEL`.
+- Tests: `tests/test_llm_assistant.py` (7 tests, fake client) + smoke test (5) = 12 passed.
+
+| File | Uploaded by |
+|---|---|
+| requirements.txt, .env.example | egallegosbc |
+| src/llm_context.py | victoriamorales04-svg |
+| src/llm_assistant.py | jvera-anahuac |
+| app.py (sidebar integration) | jescalante27 |
+| tests/test_llm_assistant.py, README.md | Carlos-Mejia-Mttz |
+| docs/ (AI log, report facts), pull request | rmeouchi-max |
