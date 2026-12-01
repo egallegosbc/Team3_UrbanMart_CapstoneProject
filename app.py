@@ -84,8 +84,9 @@ def main():
         render_benchmark_tab()
     with tab4:
         render_whatif_tab()
-    # LLM assistant in the sidebar. Called AFTER the tabs so the What-If values in
+   
+  # LLM assistant in the sidebar. Called AFTER the tabs so the What-If values in
     # st.session_state are already set when the assistant builds its context.
-        render_chat_sidebar()
+    render_chat_sidebar()
 
 main()
