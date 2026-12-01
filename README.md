@@ -6,6 +6,8 @@ Client persona: **Retention and CRM Manager**. Target: **churn_risk_flag**.
 - Milestone 2: RFM customer segmentation with K-Means (k=3: Champions, Developing, At Risk).
 - Milestone 3: live Streamlit dashboard with a serialized MLOps pipeline (K-Means, Logistic
   Regression, Decision Tree and an ANN) and a real-time What-If voucher simulator.
+- Final Capstone: LLM Chat Assistant (Google Gemini) in the sidebar that answers questions about
+  the dataset, feature importance, model metrics, the live What-If scenario and Responsible AI.
 
 ## Dataset
 
@@ -24,7 +26,7 @@ The data has no churn label, so it is built with a temporal split:
 ## Project structure
 
 ```
-app.py                     Streamlit dashboard (KPIs + 4 tabs)
+app.py                     Streamlit dashboard (KPIs + 4 tabs + LLM sidebar)
 .streamlit/config.toml     dark theme
 requirements.txt           direct dependencies (Python 3.14)
 data/raw/                  UrbanMart_Transactions.csv
@@ -35,8 +37,12 @@ src/features.py            customer features and churn target
 src/train_models.py        training, serialization and evaluation
 src/app_helpers.py         cached loaders, inference and voucher policy
 src/tab_*.py               one module per dashboard tab
+src/llm_context.py         project facts sent to the LLM (data, metrics, importances, What-If)
+src/llm_assistant.py       Gemini client and sidebar chat (retries, fallback model)
 src/rfm_kmeans_pipeline.py Milestone 2 pipeline (unchanged)
 tests/smoke_test.py        Streamlit AppTest smoke test
+tests/test_llm_assistant.py LLM assistant tests with a fake Gemini client (no API calls)
+.env.example               template for GEMINI_API_KEY and GEMINI_MODEL
 docs/                      report facts, AI log draft, defense notes
 ```
 
@@ -49,6 +55,34 @@ py -3.14 -m venv .venv
 python -m pip install -r requirements.txt
 $env:PYTHONUTF8 = "1"
 ```
+
+## Installation (macOS, Terminal)
+
+```bash
+cd ~/path/to/repo
+python3.14 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+## Configure the LLM assistant (Google Gemini)
+
+1. Create a free API key at https://aistudio.google.com/apikey
+2. Copy the template and paste your key (the `.env` file is in `.gitignore`, never commit it):
+
+```bash
+cp .env.example .env        # Windows: copy .env.example .env
+```
+
+```
+GEMINI_API_KEY=your_real_key
+GEMINI_MODEL=gemini-3.5-flash-lite
+# optional, used if the main model is busy or not found:
+GEMINI_FALLBACK_MODEL=gemini-3.1-flash-lite
+```
+
+On Streamlit Community Cloud, add the same keys in *App settings -> Secrets* instead of `.env`.
+Without a key the dashboard still works; the sidebar only shows a warning.
 
 ## Train the models (optional, artifacts are already committed)
 
@@ -63,13 +97,16 @@ python -m streamlit run app.py
 ```
 
 Open http://localhost:8501. Tabs: Data Explorer and EDA, Preprocessing and Correlation,
-Multi-Model Benchmark, What-If Inference.
+Multi-Model Benchmark, What-If Inference. The **AI Assistant** is in the left sidebar: use the
+suggested questions (Dataset, Models, What-If, Governance) or type your own in English or Spanish.
 
 ## Run the tests
 
 ```powershell
-python -m pytest tests\smoke_test.py -v
+python -m pytest tests\smoke_test.py tests\test_llm_assistant.py -v
 ```
+
+macOS: `python -m pytest tests/smoke_test.py tests/test_llm_assistant.py -v` (12 tests).
 
 ## Results (held-out test set, 400 customers)
 
