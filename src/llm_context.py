@@ -62,7 +62,8 @@ def _preprocessing_section(metadata):
         "(most-frequent imputer + one-hot encoding).",
         f"- Stratified train/test split: {split['train']} train / {split['test']} test "
         f"customers, random seed {metadata['random_seed']}. Preprocessor fitted on train only.",
-        "- Logistic Regression and Decision Tree use class_weight='balanced'; the ANN is "
+        "- Logistic Regression and Decision Tree use class_weight='balanced'; MLR uses balanced "
+        "sample weights; the ANN is "
         "trained on an oversampled training set (MLPClassifier has no class_weight).",
     ])
 
@@ -85,8 +86,12 @@ def _benchmark_section(metadata):
         f"- ANN architecture: MLP with hidden layers {ann['hidden_layers']}, "
         f"{ann['iterations']} iterations, final loss {ann['final_loss']}.",
         "- Decision Tree: max_depth=4, min_samples_leaf=20.",
+        "- MLR (Linear Probability): multiple linear regression (OLS) on the 0/1 label, "
+        "predictions clipped to [0, 1] and used as P(churn).",
         "- Interpretation: all classifiers are close to random (test ROC-AUC about 0.52-0.54). "
-        "Logistic Regression has the best test ROC-AUC and F1; the ANN has the best accuracy "
+        "Logistic Regression and MLR tie for the best test ROC-AUC (0.538) and F1 (0.237); "
+        "Logistic Regression is preferred because its probabilities are bounded by design. "
+        "The ANN has the best accuracy "
         "but overfits (train ROC-AUC 0.91 vs test 0.53). In this synthetic dataset, past "
         "purchase behaviour barely predicts future inactivity once leakage is removed.",
     ]

@@ -38,6 +38,7 @@ from sklearn.tree import DecisionTreeClassifier
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
+from src.linear_probability import LinearProbabilityModel  # noqa: E402
 from src.features import (CATEGORICAL_FEATURES, DEFAULT_CUTOFF, MODELING_TABLE_PATH,  # noqa: E402
                           NUMERIC_FEATURES, TARGET, build_modeling_table, build_rfm,
                           data_quality_report, load_transactions, window_info)
@@ -65,10 +66,12 @@ def build_preprocessor():
 
 
 def build_classifiers():
-    """Return the three classifiers with simple, documented hyperparameters."""
+    """Return the four classifiers with simple, documented hyperparameters."""
     return {
         "Logistic Regression": LogisticRegression(
             class_weight="balanced", max_iter=1000, random_state=RANDOM_STATE),
+        # Multiple Linear Regression on the 0/1 label (linear probability model).
+        "MLR (Linear Probability)": LinearProbabilityModel(balanced=True),
         "Decision Tree": DecisionTreeClassifier(
             max_depth=4, min_samples_leaf=20, class_weight="balanced", random_state=RANDOM_STATE),
         # MLPClassifier has no class_weight option: it is trained on an oversampled
@@ -159,6 +162,7 @@ def main():
 
     # 4) Classifiers: train, save, evaluate on TEST (and on train for overfitting check)
     file_names = {"Logistic Regression": "logistic_regression.joblib",
+                  "MLR (Linear Probability)": "mlr_linear_probability.joblib",
                   "Decision Tree": "decision_tree.joblib", "ANN (MLP)": "ann_mlp.joblib"}
     test_rows, train_rows, cm_rows, roc_rows = [], [], [], []
     for name, model in build_classifiers().items():

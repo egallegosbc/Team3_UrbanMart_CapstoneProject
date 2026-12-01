@@ -31,6 +31,7 @@ CHURN_COLORS = {"0": "#3B82F6", "1": "#EF4444"}
 # Model name shown in the UI -> serialized file in models/
 CLASSIFIER_FILES = {
     "Logistic Regression": "logistic_regression.joblib",
+    "MLR (Linear Probability)": "mlr_linear_probability.joblib",
     "Decision Tree": "decision_tree.joblib",
     "ANN (MLP)": "ann_mlp.joblib",
 }
