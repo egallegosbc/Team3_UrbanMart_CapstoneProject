@@ -40,7 +40,8 @@ div[data-testid="stMetric"] {
 def render_kpis(transactions, metadata, benchmark):
     """Show the six KPI metric cards above the tabs."""
     classifiers = benchmark.dropna(subset=["ROC-AUC"])
-    best = classifiers.loc[classifiers["ROC-AUC"].idxmax()]
+    # Rounded to 3 decimals: differences below 0.001 are noise (LR and MLR tie at 0.538).
+    best = classifiers.loc[classifiers["ROC-AUC"].round(3).idxmax()]
     sizes = metadata["kmeans"]["segment_sizes"]
     at_risk_share = sizes["At Risk"] / sum(sizes.values())
 

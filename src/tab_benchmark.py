@@ -58,7 +58,8 @@ def render_benchmark_tab():
                "its classification metrics treat the 'At Risk' cluster as a churn prediction.")
 
     classifiers = benchmark.dropna(subset=["ROC-AUC"])
-    best = classifiers.loc[classifiers["ROC-AUC"].idxmax()]
+    # Rounded to 3 decimals: differences below 0.001 are noise (LR and MLR tie at 0.538).
+    best = classifiers.loc[classifiers["ROC-AUC"].round(3).idxmax()]
     best_recall = classifiers.loc[classifiers["Recall"].idxmax()]
     st.markdown(
         f"**Interpretation.** {best['Model']} has the best ROC-AUC ({best['ROC-AUC']:.3f}) and "

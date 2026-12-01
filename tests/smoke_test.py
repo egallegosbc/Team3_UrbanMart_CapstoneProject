@@ -99,7 +99,7 @@ def test_low_and_high_risk_scenarios():
 def test_every_model_and_presets_run():
     """Each serialized classifier and both preset buttons work without errors."""
     at = start_app()
-    for model in ["Logistic Regression", "Decision Tree", "ANN (MLP)"]:
+    for model in ["Logistic Regression", "MLR (Linear Probability)", "Decision Tree", "ANN (MLP)"]:
         at.selectbox(key="wi_model").set_value(model).run()
         assert not at.exception
     for button in at.button:
